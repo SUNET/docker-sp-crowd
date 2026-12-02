@@ -1,17 +1,31 @@
-# The tags that are recommended to be used for
-# the base image are: latest, staging, stable
-FROM docker.sunet.se/eduix/eduix-base:master
-MAINTAINER jarkko.leponiemi@eduix.fi
-RUN echo 'debconf debconf/frontend select Noninteractive' | debconf-set-selections
-RUN apt-get -q update
-RUN apt-get -y upgrade
-RUN apt-get -y install apache2 libapache2-mod-shib ssl-cert augeas-tools libapache2-mod-php libcgi-pm-perl libemail-mime-encodings-perl
+FROM debian:trixie
+LABEL maintainer="jarkko.leponiemi@eduix.fi"
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get -q update \
+    && apt-get -y dist-upgrade \
+    && apt-get -y install --no-install-recommends \
+        apache2 \
+        libapache2-mod-shib \
+        ssl-cert \
+        augeas-tools \
+        libcgi-pm-perl \
+        hostname \
+        ca-certificates \
+        iputils-ping \
+        procps \
+        bind9-host \
+        netcat-openbsd \
+        curl \
+        less \
+    && apt-get -y autoremove \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 RUN a2enmod rewrite ssl shib headers cgi proxy proxy_http remoteip
-ENV SP_HOSTNAME sp.example.com
-ENV SP_CONTACT noc@nordu.net
-ENV SP_ABOUT /
-ENV METADATA_SIGNER md-signer2.crt
-ENV DEFAULT_LOGIN md.nordu.net
+ENV SP_HOSTNAME=sp.example.com
+ENV SP_CONTACT=noc@nordu.net
+ENV SP_ABOUT=/
+ENV METADATA_SIGNER=md-signer2.crt
+ENV DEFAULT_LOGIN=md.nordu.net
 RUN rm -f /etc/apache2/sites-available/*
 RUN rm -f /etc/apache2/sites-enabled/*
 ADD start.sh /start.sh
